@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For You</title>
+  <meta name="description" content="A little something made just for you." />
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #fff5f7;
+      --card: #ffffff;
+      --pink: #ff8fab;
+      --pink-dark: #e5728e;
+      --blush: #ffc2d1;
+      --peach: #ffe5d9;
+      --lavender: #e0c3fc;
+      --gold: #ffd166;
+      --text: #4a3728;
+      --text-light: #8a7060;
+      --shadow: 0 8px 32px rgba(180, 120, 140, 0.18);
+      --radius: 20px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+      padding: 2rem 0;
+    }
+
+    /* ─── Floating Hearts Background ───────────────────────── */
+    .bg-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-heart {
+      position: absolute;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatHeart linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatHeart {
+      0% {
+        transform: translateY(100vh) rotate(0deg) scale(0.6);
+        opacity: 0;
+      }
+
+      10% {
+        opacity: 0.25;
+      }
+
+      90% {
+        opacity: 0.18;
+      }
+
+      100% {
+        transform: translateY(-10vh) rotate(40deg) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* ─── Card Container ───────────────────────────────────── */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 3rem 2.5rem;
+      max-width: 440px;
+      width: 92vw;
+      min-height: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border: 2px solid var(--blush);
+      transition: box-shadow 0.4s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 12px 48px rgba(180, 120, 140, 0.28);
+    }
+
+    /* ─── Steps ────────────────────────────────────────────── */
+    .step {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.6rem;
+      width: 100%;
+      animation: fadeSlideIn 0.6s ease both;
+    }
+
+    .step.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ─── Typography ───────────────────────────────────────── */
+    .heading {
+      font-size: 1.65rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .subtext {
+      font-size: 1rem;
+      color: var(--text-light);
+      line-height: 1.6;
+      max-width: 340px;
+    }
+
+    /* ─── Typing Cursor ────────────────────────────────────── */
+    .typing-cursor::after {
+      content: '|';
+      animation: blink 0.6s step-end infinite;
+      color: var(--pink);
+      font-weight: 300;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    /* ─── Buttons ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.85rem 2.2rem;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+      letter-spacing: 0.02em;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), transparent);
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn:hover::before {
+      opacity: 1;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(255, 143, 171, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 6px 24px rgba(255, 143, 171, 0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-secondary {
+      background: var(--peach);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .btn-secondary:hover {
+      background: var(--blush);
+      transform: translateY(-2px);
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #a8e6cf, #88d4ab);
+      color: #2d6a4f;
+      box-shadow: 0 4px 16px rgba(136, 212, 171, 0.35);
+    }
+
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 6px 24px rgba(136, 212, 171, 0.5);
+    }
+
+    /* "No" button — runs away */
+    .btn-no {
+      background: var(--peach);
+      color: var(--text-light);
+      position: absolute;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+
+    .btn-no:hover {
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      position: relative;
+      width: 100%;
+      justify-content: center;
+      min-height: 60px;
+    }
+
+    /* ─── Sad Button Special ───────────────────────────────── */
+    .btn-sad {
+      background: linear-gradient(135deg, var(--lavender), #d4a5f5);
+      color: #5a3d7a;
+      box-shadow: 0 4px 16px rgba(208, 165, 252, 0.35);
+      font-size: 1.05rem;
+      padding: 1rem 2.4rem;
+    }
+
+    .btn-sad:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 8px 28px rgba(208, 165, 252, 0.5);
+    }
+
+    /* ─── Hidden Message Reveal ────────────────────────────── */
+    .hidden-msg {
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      transition: opacity 0.8s ease, max-height 0.8s ease, margin 0.5s ease;
+      background: linear-gradient(135deg, #fff9e6, #fff5f0);
+      border-radius: 16px;
+      padding: 0 1.5rem;
+      border: 1.5px dashed var(--gold);
+      margin-top: 0;
+    }
+
+    .hidden-msg.show {
+      opacity: 1;
+      max-height: 800px;
+      padding: 1.4rem 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .hidden-msg p {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ─── Easter Egg Spots ─────────────────────────────────── */
+    .easter-egg {
+      position: absolute;
+      z-index: 10;
+      cursor: default;
+      user-select: none;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      opacity: 0.25;
+      font-size: 0.75rem;
+      color: var(--text-light);
+      line-height: 1;
+    }
+
+    .easter-egg:hover {
+      transform: scale(1.3);
+      opacity: 0.7;
+      cursor: pointer;
+    }
+
+    /* ─── Easter Egg Tooltip ───────────────────────────────── */
+    .ee-tooltip {
+      position: fixed;
+      z-index: 100;
+      background: var(--card);
+      border: 2px solid var(--blush);
+      border-radius: 14px;
+      padding: 0.9rem 1.3rem;
+      box-shadow: 0 6px 24px rgba(180, 120, 140, 0.22);
+      font-size: 0.92rem;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(8px) scale(0.9);
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      pointer-events: none;
+      max-width: 240px;
+      text-align: center;
+    }
+
+    .ee-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ─── Sparkle Burst ────────────────────────────────────── */
+    .sparkle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparklePop 0.7s ease-out forwards;
+    }
+
+    @keyframes sparklePop {
+      0% {
+        transform: translate(0, 0) scale(1);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* ─── Final Step Stars ─────────────────────────────────── */
+    .stars {
+      font-size: 1.6rem;
+      letter-spacing: 0.3rem;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.08);
+      }
+    }
+
+    /* ─── Progress Dots ────────────────────────────────────── */
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin-top: 1.2rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--peach);
+      transition: all 0.4s ease;
+    }
+
+    .dot.active {
+      background: var(--pink);
+      transform: scale(1.25);
+    }
+
+    /* ─── Responsive ───────────────────────────────────────── */
+    @media (max-width: 500px) {
+      .card {
+        padding: 2.2rem 1.6rem;
+        min-height: 300px;
+      }
+
+      .heading {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Floating background hearts -->
+  <div class="bg-hearts" id="bgHearts"></div>
+
+  <!-- Tooltip for easter eggs -->
+  <div class="ee-tooltip" id="eeTooltip"></div>
+
+  <!-- ═══ Main Card ═══ -->
+  <div class="card" id="card">
+
+    <!-- Step 1 — Welcome -->
+    <div class="step active" id="step1">
+      <div class="heading" id="typeTarget1"></div>
+      <button class="btn btn-primary" id="btnStart" style="opacity:0; pointer-events:none;">
+        Start
+      </button>
+      <span class="easter-egg" id="ee1" style="bottom: 44px; left: 18px;" title="">✿</span>
+      <div class="progress">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <!-- Step 2 — Question -->
+    <div class="step" id="step2">
+      <div class="heading">Are you important to me?</div>
+      <div class="btn-row" id="btnRow">
+        <button class="btn btn-yes" id="btnYes">Yes😜</button>
+        <button class="btn btn-no" id="btnNo">No😕</button>
+      </div>
+      <p class="subtext" id="noHint" style="opacity:0; transition: opacity 0.4s ease;">
+        (nice try)
+      </p>
+      <div class="progress">
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <!-- Step 3 — Reassurance -->
+    <div class="step" id="step3">
+      <div class="heading" id="typeTarget3"></div>
+      <button class="btn btn-primary" id="btnNext3" style="opacity:0; pointer-events:none;">
+        Next
+      </button>
+      <span class="easter-egg" id="ee2" style="bottom: 44px; right: 18px;" title="">♡</span>
+      <div class="progress">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <!-- Step 4 — Sad button -->
+    <div class="step" id="step4">
+      <div class="heading">One more thing…</div>
+      <button class="btn btn-sad" id="btnSad">Click this when you're feeling low or miss me</button>
+      <div class="hidden-msg" id="sadMsg">
+        <p>
+          Hey baby Whatever it is it'll pass okay <br><br>
+          It is not necessary that you have answers for everything and solve everything
+          sometimes you just have to live in the moment and enjoy it bcs if anything makes you sad
+          it is sure that something is there that will make you happy. and that something is me 😜😜😜😜😜
+          I LOVE YOU BABY and im sorry for all the fuck ups you are very important for me and you look HOT🥵🥵🥵🥵
+          Oh my god WAIT back up a lil oh damn #needthat
+          <br><br>
+          <em>— always here for you.</em>
+        </p>
+      </div>
+      <button class="btn btn-secondary" id="btnFinal" style="opacity:0; pointer-events:none; margin-top: 0.6rem;">
+        One last thing…
+      </button>
+      <span class="easter-egg" id="ee3" style="bottom: 44px; left: 18px;" title="">☁</span>
+      <div class="progress">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot active"></span>
+      </div>
+    </div>
+
+    <!-- Step 5 — Final (bonus) -->
+    <div class="step" id="step5">
+      <div class="stars">💛</div>
+      <div class="heading" id="typeTarget5"></div>
+      <p class="subtext" style="margin-top:0.4rem;">
+        Now close this tab and go be awesome.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════════════════════════
+       Utility helpers
+       ═══════════════════════════════════════════════════════════ */
+
+    /**
+     * Typing animation — types text character by character into an element.
+     * Returns a promise that resolves when done.
+     */
+    function typeText(el, text, speed = 55) {
+      return new Promise(resolve => {
+        el.textContent = '';
+        el.classList.add('typing-cursor');
+        let i = 0;
+        const interval = setInterval(() => {
+          el.textContent += text[i];
+          i++;
+          if (i >= text.length) {
+            clearInterval(interval);
+            // Keep cursor blinking for a moment, then remove
+            setTimeout(() => {
+              el.classList.remove('typing-cursor');
+              resolve();
+            }, 500);
+          }
+        }, speed);
+      });
+    }
+
+    /** Show a button with a fade-in */
+    function revealButton(btn, delay = 0) {
+      setTimeout(() => {
+        btn.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+        btn.style.opacity = '1';
+        btn.style.pointerEvents = 'auto';
+        btn.style.transform = 'translateY(0)';
+      }, delay);
+    }
+
+    /** Switch visible step */
+    function goToStep(n) {
+      document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('step' + n);
+      target.classList.remove('active'); // force re-trigger animation
+      void target.offsetWidth; // reflow
+      target.classList.add('active');
+    }
+
+    /** Create sparkle burst at (x, y) inside a parent */
+    function sparkle(x, y) {
+      const colors = ['#ffd166', '#ff8fab', '#a8e6cf', '#e0c3fc', '#ffc2d1'];
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement('span');
+        s.className = 'sparkle';
+        s.style.left = x + 'px';
+        s.style.top = y + 'px';
+        s.style.background = colors[Math.floor(Math.random() * colors.length)];
+        const angle = (Math.PI * 2 * i) / 10;
+        const dist = 30 + Math.random() * 40;
+        s.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        s.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 800);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Floating hearts background
+       ═══════════════════════════════════════════════════════════ */
+    (function createHearts() {
+      const container = document.getElementById('bgHearts');
+      const emojis = ['💛', '💕', '🌸', '🩷'];
+      for (let i = 0; i < 12; i++) {
+        const h = document.createElement('span');
+        h.className = 'bg-heart';
+        h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        h.style.left = Math.random() * 100 + '%';
+        h.style.animationDuration = 8 + Math.random() * 10 + 's';
+        h.style.animationDelay = Math.random() * 12 + 's';
+        h.style.fontSize = (1 + Math.random() * 1.2) + 'rem';
+        container.appendChild(h);
+      }
+    })();
+
+    /* ═══════════════════════════════════════════════════════════
+       Step 1 — Welcome with typing animation
+       ═══════════════════════════════════════════════════════════ */
+    (async function step1Init() {
+      const target = document.getElementById('typeTarget1');
+      await typeText(target, 'Hey I made something for you');
+      revealButton(document.getElementById('btnStart'), 300);
+    })();
+
+    document.getElementById('btnStart').addEventListener('click', function (e) {
+      sparkle(e.clientX, e.clientY);
+      goToStep(2);
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       Step 2 — Dodging "No" button
+       ═══════════════════════════════════════════════════════════ */
+    const btnNo = document.getElementById('btnNo');
+    const btnRow = document.getElementById('btnRow');
+    const noHint = document.getElementById('noHint');
+    let dodgeCount = 0;
+
+    function dodgeNo() {
+      dodgeCount++;
+      const card = document.getElementById('card');
+      const rect = card.getBoundingClientRect();
+
+      // Keep inside the card bounds
+      const maxX = rect.width - btnNo.offsetWidth - 20;
+      const maxY = rect.height - btnNo.offsetHeight - 20;
+      const rx = Math.random() * maxX;
+      const ry = Math.random() * maxY;
+
+      // Switch to absolute positioning relative to card
+      btnNo.style.position = 'absolute';
+      btnNo.style.left = rx + 'px';
+      btnNo.style.top = ry + 'px';
+
+      // Show teasing hint after 2 dodges
+      if (dodgeCount === 2) {
+        noHint.style.opacity = '1';
+      }
+      if (dodgeCount >= 4) {
+        noHint.textContent = 'Har manja ab🤣🤣';
+      }
+    }
+
+    // Desktop: dodge on hover
+    btnNo.addEventListener('mouseenter', dodgeNo);
+    // Mobile: dodge on touch
+    btnNo.addEventListener('touchstart', function (e) {
+      e.preventDefault();
+      dodgeNo();
+    });
+
+    document.getElementById('btnYes').addEventListener('click', function (e) {
+      sparkle(e.clientX, e.clientY);
+      goToStep(3);
+      // Start typing for step 3
+      setTimeout(async () => {
+        const target3 = document.getElementById('typeTarget3');
+        await typeText(target3, 'Of course you are BABY THE MOST IMPORTANT PERSON IN MY LIFE.');
+        revealButton(document.getElementById('btnNext3'), 400);
+      }, 300);
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       Step 3 — Reassurance → Step 4
+       ═══════════════════════════════════════════════════════════ */
+    document.getElementById('btnNext3').addEventListener('click', function (e) {
+      sparkle(e.clientX, e.clientY);
+      goToStep(4);
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       Step 4 — Sad button reveal
+       ═══════════════════════════════════════════════════════════ */
+    document.getElementById('btnSad').addEventListener('click', function (e) {
+      sparkle(e.clientX, e.clientY);
+      const msg = document.getElementById('sadMsg');
+      msg.classList.add('show');
+
+      // Show the "one last thing" button after the message appears
+      setTimeout(() => {
+        revealButton(document.getElementById('btnFinal'), 0);
+      }, 1000);
+    });
+
+    document.getElementById('btnFinal').addEventListener('click', function (e) {
+      sparkle(e.clientX, e.clientY);
+      goToStep(5);
+      // Typing for final step
+      setTimeout(async () => {
+        const target5 = document.getElementById('typeTarget5');
+        await typeText(target5, 'You are MY BABY I LOVE YOU THE MOST cannot wait to meet you😘😘😘😘😘😘😘😘😘😘😘.', 60);
+      }, 400);
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       Easter Eggs — hidden clickable areas
+       ═══════════════════════════════════════════════════════════ */
+    const eeMessages = {
+      ee1: 'You matter. Don\'t argue.',
+      ee2: 'Yes, even when you\'re overthinking.',
+      ee3: 'Someone smiled writing this for you.'
+    };
+
+    const tooltip = document.getElementById('eeTooltip');
+    let tooltipTimer = null;
+
+    function showEE(id, el) {
+      clearTimeout(tooltipTimer);
+      const rect = el.getBoundingClientRect();
+      tooltip.textContent = eeMessages[id];
+      // Position tooltip above the easter egg, clamped to viewport
+      const left = Math.max(10, Math.min(rect.left, window.innerWidth - 260));
+      const top = Math.max(10, rect.top - 56);
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+      tooltip.classList.add('visible');
+
+      sparkle(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      tooltipTimer = setTimeout(() => {
+        tooltip.classList.remove('visible');
+      }, 3000);
+    }
+
+    document.getElementById('ee1').addEventListener('click', function () { showEE('ee1', this); });
+    document.getElementById('ee2').addEventListener('click', function () { showEE('ee2', this); });
+    document.getElementById('ee3').addEventListener('click', function () { showEE('ee3', this); });
+  </script>
+</body>
+
+</html>
